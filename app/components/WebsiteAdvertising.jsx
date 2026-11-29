@@ -48,6 +48,7 @@ export default function WebsiteAdvertising() {
     const [choice, setChoice] = useState(null);
     const [ready, setReady] = useState(false);
     const [editing, setEditing] = useState(false);
+    const settingsButton = useRef(null);
     const configured = useRef(false);
     const granted = useRef(false);
     const lastPage = useRef(null);
@@ -99,18 +100,20 @@ export default function WebsiteAdvertising() {
         try { localStorage.setItem(preferenceKey, value); } catch { /* Apply to this visit. */ }
         setChoice(value);
         setEditing(false);
+        settingsButton.current?.focus();
     }
 
     if (!publicPage || !ready) return null;
-    if (choice && !editing) {
-        return <button type="button" className={styles.preferences} onClick={() => setEditing(true)}>Advertising cookie settings</button>;
-    }
-    return <section className={styles.banner} aria-label="Advertising cookies">
-        <strong>Advertising cookies</strong>
-        <p>Allow HIVE to share visits to this public website with Google Ads and Meta to measure advertising and reach visitors again?</p>
-        <div>
-            <button type="button" onClick={() => save('decline')}>Decline</button>
-            <button type="button" onClick={() => save('allow')}>Allow advertising</button>
-        </div>
-    </section>;
+    return <>
+        <button type="button" ref={settingsButton} className={styles.preferences}
+            aria-expanded={editing} aria-controls="website-advertising-preferences"
+            onClick={() => setEditing(open => !open)}>Advertising cookie settings</button>
+        <section id="website-advertising-preferences" hidden={!editing} className={styles.panel} aria-label="Advertising cookies">
+            <p>Allow HIVE to share visits to this public website with Google Ads and Meta to measure advertising and reach visitors again?</p>
+            <div>
+                <button type="button" onClick={() => save('decline')}>Decline</button>
+                <button type="button" onClick={() => save('allow')}>Allow advertising</button>
+            </div>
+        </section>
+    </>;
 }

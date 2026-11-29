@@ -22,7 +22,12 @@ it('sends one page view per public route only after opt-in and honors withdrawal
     const { rerender } = render(<WebsiteAdvertising />);
     expect(window.gtag).not.toHaveBeenCalled();
     expect(window.fbq).toBeUndefined();
+    const settings = screen.getByRole('button', { name: 'Advertising cookie settings', expanded: false });
+    expect(screen.queryByRole('region', { name: 'Advertising cookies' })).toBeNull();
+    fireEvent.click(settings);
+    expect(window.fbq).toBeUndefined();
     fireEvent.click(screen.getByRole('button', { name: 'Decline' }));
+    expect(document.activeElement).toBe(settings);
     expect(window.fbq).toBeUndefined();
     fireEvent.click(screen.getByRole('button', { name: 'Advertising cookie settings' }));
     fireEvent.click(screen.getByRole('button', { name: 'Allow advertising' }));
@@ -52,6 +57,15 @@ it('sends one page view per public route only after opt-in and honors withdrawal
     expect(window.fbq.queue.at(-1)).toEqual(['consent', 'revoke']);
     navigate('/bookings');
     expect(views()).toHaveLength(3);
+});
+
+it('honors a returning visitor’s saved opt-in with the footer settings closed', () => {
+    localStorage.setItem('hive.advertising-consent.v1', 'allow');
+    render(<WebsiteAdvertising />);
+    expect(screen.getByRole('button', { name: 'Advertising cookie settings', expanded: false })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Allow advertising' })).toBeNull();
+    expect(window.fbq.queue).toContainEqual(['trackSingle', '1152306297519531', 'PageView']);
+    expect(window.gtag).toHaveBeenCalledWith('event', 'page_view', { send_to: 'AW-18191951847', page_location: 'https://hivehq.nz/' });
 });
 
 it('keeps providers off on a direct private visit even with a saved opt-in', () => {
