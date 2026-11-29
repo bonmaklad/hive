@@ -1,8 +1,10 @@
 ﻿import './globals.css';
 import Script from 'next/script';
+import { Suspense } from 'react';
 import localFont from 'next/font/local';
 import AuthSessionSync from './AuthSessionSync';
 import WebsiteAgent from './components/WebsiteAgent';
+import WebsiteAdvertising from './components/WebsiteAdvertising';
 
 const spaceGrotesk = localFont({
     src: './fonts/SpaceGrotesk-Variable.ttf',
@@ -51,6 +53,9 @@ export default function RootLayout({ children }) {
     return (
         <html lang="en">
             <head>
+                <script dangerouslySetInnerHTML={{ __html: `window.dataLayer = window.dataLayer || [];
+window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};
+window.gtag('consent', 'default', {ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied'});` }} />
                 {process.env.NODE_ENV === 'development' && (
                     <script
                         async
@@ -73,6 +78,7 @@ gtag('config', 'G-Y3TBH9LDL0');`}
                 <AuthSessionSync />
                 {children}
                 <WebsiteAgent />
+                <Suspense fallback={null}><WebsiteAdvertising /></Suspense>
             </body>
         </html>
     );
