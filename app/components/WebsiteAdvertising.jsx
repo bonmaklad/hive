@@ -5,7 +5,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import styles from './WebsiteAdvertising.module.css';
 
 const googleAds = 'AW-18191951847';
-const metaPixel = '1152306297519531';
+const metaPixel = '2334596717329312';
 const preferenceKey = 'hive.advertising-consent.v1';
 
 function setProviderConsent(granted) {
