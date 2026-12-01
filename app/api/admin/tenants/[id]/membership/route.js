@@ -149,9 +149,12 @@ export async function POST(request, { params }) {
         membershipPayload.paid_till = paymentTerms === 'advanced' ? paidTill : null;
     }
 
+    if (status !== 'live') {
+        membershipPayload.payment_terms = 'invoice';
+    }
+
     const shouldStopAutomaticBilling = status !== 'live' || (paymentTerms && paymentTerms !== 'auto_card');
     if (shouldStopAutomaticBilling) {
-        membershipPayload.payment_terms = 'invoice';
         membershipPayload.stripe_subscription_id = null;
     }
 
